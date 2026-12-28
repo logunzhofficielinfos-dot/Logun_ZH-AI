@@ -1,4 +1,3 @@
-
 {
   "name": "logun-zh-ai",
   "main": "worker.js",
@@ -11,4 +10,3 @@
     "binding": "ASSETS"
   }
 }
-
