@@ -1,12 +1,4 @@
-{
-  "name": "logun-zh-ai",
-  "main": "worker.js",
-  "compatibility_date": "2026-12-28",
-  "assets": {
-    "directory": "./",
-    "binding": "ASSETS"
-  }
-}
+
 {
   "name": "logun-zh-ai",
   "main": "worker.js",
@@ -19,3 +11,4 @@
     "binding": "ASSETS"
   }
 }
+
