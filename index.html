@@ -6,99 +6,331 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#090a0d">
 <title>LOGUN_ZH AI</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090a0d;color:#eee;font-family:Arial,sans-serif}
-header{text-align:center;padding:25px;border-bottom:1px solid #333}
-h1{letter-spacing:5px;font-size:27px}
-header p{color:#999;font-size:12px;letter-spacing:3px}
-main{max-width:650px;margin:auto;padding:20px}
-.orb{width:125px;height:125px;border-radius:50%;margin:30px auto;background:radial-gradient(circle at 35% 30%,#fff,#999 20%,#333 55%,#090a0d 75%);box-shadow:0 0 45px #aaa5;animation:pulse 3s infinite}
-@keyframes pulse{50%{box-shadow:0 0 70px #bbb9;transform:scale(1.04)}}
-h2{text-align:center;font-size:19px}
-#status{text-align:center;color:#888;font-size:12px}
-#chat{height:48vh;min-height:250px;overflow-y:auto;border:1px solid #292929;border-radius:15px;padding:15px;margin-top:25px}
-.message{padding:12px 15px;border-radius:13px;margin:10px 0;max-width:90%;line-height:1.5;overflow-wrap:anywhere}
-.user{background:#292929;margin-left:auto}
-.bot{background:#15171c;border:1px solid #333}
-.controls{display:flex;gap:8px;margin-top:12px}
-input{flex:1;min-width:0;background:#15171c;border:1px solid #444;color:white;border-radius:12px;padding:15px;font-size:16px}
-button{background:#ddd;color:#111;border:0;border-radius:12px;padding:12px 16px;font-weight:bold}
-.actions{display:flex;justify-content:center;gap:10px;margin-top:15px}
-.actions button{background:#202127;color:#ddd;border:1px solid #444;font-size:12px}
-footer{text-align:center;color:#666;font-size:11px;padding:25px}
+
+body{
+  margin:0;
+  background:#090a0d;
+  color:#eee;
+  font-family:Arial,sans-serif;
+}
+
+header{
+  text-align:center;
+  padding:25px;
+  border-bottom:1px solid #333;
+}
+
+h1{
+  letter-spacing:5px;
+  font-size:27px;
+}
+
+header p{
+  color:#999;
+  font-size:12px;
+  letter-spacing:3px;
+}
+
+main{
+  max-width:650px;
+  margin:auto;
+  padding:20px;
+}
+
+.orb{
+  width:125px;
+  height:125px;
+  border-radius:50%;
+  margin:30px auto;
+  background:radial-gradient(circle at 35% 30%,#fff,#999 20%,#333 55%,#090a0d 75%);
+  box-shadow:0 0 45px #aaa5;
+  animation:pulse 3s infinite;
+}
+
+@keyframes pulse{
+  50%{
+    box-shadow:0 0 70px #bbb9;
+    transform:scale(1.04);
+  }
+}
+
+h2{
+  text-align:center;
+  font-size:19px;
+}
+
+#status{
+  text-align:center;
+  color:#888;
+  font-size:12px;
+}
+
+#chat{
+  height:48vh;
+  min-height:250px;
+  overflow-y:auto;
+  border:1px solid #292929;
+  border-radius:15px;
+  padding:15px;
+  margin-top:25px;
+}
+
+.message{
+  padding:12px 15px;
+  border-radius:13px;
+  margin:10px 0;
+  max-width:90%;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+
+.user{
+  background:#292929;
+  margin-left:auto;
+}
+
+.bot{
+  background:#15171c;
+  border:1px solid #333;
+}
+
+.controls{
+  display:flex;
+  gap:8px;
+  margin-top:12px;
+}
+
+input{
+  flex:1;
+  min-width:0;
+  background:#15171c;
+  border:1px solid #444;
+  color:white;
+  border-radius:12px;
+  padding:15px;
+  font-size:16px;
+}
+
+button{
+  background:#ddd;
+  color:#111;
+  border:0;
+  border-radius:12px;
+  padding:12px 16px;
+  font-weight:bold;
+}
+
+button:disabled{
+  opacity:.5;
+}
+
+.actions{
+  display:flex;
+  justify-content:center;
+  gap:10px;
+  margin-top:15px;
+}
+
+.actions button{
+  background:#202127;
+  color:#ddd;
+  border:1px solid #444;
+  font-size:12px;
+}
+
+footer{
+  text-align:center;
+  color:#666;
+  font-size:11px;
+  padding:25px;
+}
 </style>
 </head>
-<body>
-<header>
-<h1>LOGUN_ZH AI</h1>
-<p>JUST MYSELF • MY DISCIPLINE • MY EGO</p>
-</header>
-<main>
-<div class="orb"></div>
-<h2>Je suis LOGUN_ZH AI.</h2>
-<p id="status">Assistant personnel • Version 002</p>
-<div id="chat"></div>
-<div class="controls">
-<input id="message" placeholder="Écris ton message..." autocomplete="off">
-<button onclick="sendMessage()">ENVOYER</button>
-</div>
-<div class="actions">
-<button onclick="newChat()">NOUVELLE DISCUSSION</button>
-<button onclick="clearMemory()">EFFACER L'HISTORIQUE</button>
-</div>
-</main>
-<footer>LOGUN_ZH AI • BUILD 002</footer>
-<script>
-const chat=document.getElementById("chat");
-const input=document.getElementById("message");
-let history=JSON.parse(localStorage.getItem("logun_history")||"[]");
 
-function display(text,type){
-const div=document.createElement("div");
-div.className="message "+type;
-div.textContent=text;
-chat.appendChild(div);
-chat.scrollTop=chat.scrollHeight;
+<body>
+
+<header>
+  <h1>LOGUN_ZH AI</h1>
+  <p>JUST MYSELF • MY DISCIPLINE • MY EGO</p>
+</header>
+
+<main>
+
+  <div class="orb"></div>
+
+  <h2>Je suis LOGUN_ZH AI.</h2>
+
+  <p id="status">Assistant personnel • Version 003</p>
+
+  <div id="chat"></div>
+
+  <div class="controls">
+    <input
+      id="message"
+      placeholder="Écris ton message..."
+      autocomplete="off"
+    >
+    <button onclick="sendMessage()">ENVOYER</button>
+  </div>
+
+  <div class="actions">
+    <button onclick="newChat()">NOUVELLE DISCUSSION</button>
+    <button onclick="clearMemory()">EFFACER L'HISTORIQUE</button>
+  </div>
+
+</main>
+
+<footer>LOGUN_ZH AI • BUILD 003</footer>
+
+<script>
+const chat = document.getElementById("chat");
+const input = document.getElementById("message");
+const sendButton = document.querySelector(".controls button");
+
+let history = JSON.parse(
+  localStorage.getItem("logun_history") || "[]"
+);
+
+function display(text, type){
+  const div = document.createElement("div");
+  div.className = "message " + type;
+  div.textContent = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
 }
+
 function save(){
-localStorage.setItem("logun_history",JSON.stringify(history));
+  localStorage.setItem(
+    "logun_history",
+    JSON.stringify(history)
+  );
 }
-function reply(text){
-const t=text.toLowerCase();
-if(t.includes("bonjour")||t.includes("salut"))return "Bonjour. LOGUN_ZH AI est opérationnel.";
-if(t.includes("logun"))return "LOGUN_ZH : discipline, autonomie et ambition.";
-if(t.includes("business"))return "Chaque projet commence par une idée, une stratégie et une exécution.";
-if(t.includes("discipline"))return "La discipline se construit par des actions régulières.";
-if(t.includes("qui es-tu"))return "Je suis LOGUN_ZH AI, ton assistant personnel.";
-return "J'ai bien reçu ton message. Je suis actuellement en version prototype : mon moteur IA n'est pas encore connecté.";
+
+async function sendMessage(){
+
+  const text = input.value.trim();
+
+  if(!text || sendButton.disabled) return;
+
+  history.push({
+    text:text,
+    type:"user"
+  });
+
+  save();
+  display(text,"user");
+
+  input.value = "";
+
+  sendButton.disabled = true;
+
+  const loading = document.createElement("div");
+  loading.className = "message bot";
+  loading.textContent = "LOGUN_ZH AI réfléchit...";
+  chat.appendChild(loading);
+  chat.scrollTop = chat.scrollHeight;
+
+  try{
+
+    const previousMessages = history
+      .slice(0,-1)
+      .slice(-10)
+      .map(m => ({
+        role:m.type === "user" ? "user" : "assistant",
+        content:m.text
+      }));
+
+    const response = await fetch("/api/chat",{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json"
+      },
+      body:JSON.stringify({
+        message:text,
+        history:previousMessages
+      })
+    });
+
+    const data = await response.json();
+
+    if(!response.ok){
+      throw new Error(data.error || "Erreur du moteur IA.");
+    }
+
+    const answer = data.reply || "Aucune réponse reçue.";
+
+    loading.remove();
+
+    history.push({
+      text:answer,
+      type:"bot"
+    });
+
+    display(answer,"bot");
+    save();
+
+  }catch(error){
+
+    loading.remove();
+
+    display(
+      "Impossible de contacter le moteur IA. Vérifie la configuration Cloudflare.",
+      "bot"
+    );
+
+  }finally{
+
+    sendButton.disabled = false;
+
+  }
 }
-function sendMessage(){
-const text=input.value.trim();
-if(!text)return;
-history.push({text,type:"user"});
-display(text,"user");
-input.value="";
-const answer=reply(text);
-history.push({text:answer,type:"bot"});
-display(answer,"bot");
-save();
-}
+
 function newChat(){
-history=[];
-save();
-chat.innerHTML="";
-display("Nouvelle discussion commencée.","bot");
+
+  history = [];
+  save();
+  chat.innerHTML = "";
+
+  display(
+    "Nouvelle discussion commencée.",
+    "bot"
+  );
 }
+
 function clearMemory(){
-history=[];
-save();
-chat.innerHTML="";
-display("Historique local effacé.","bot");
+
+  history = [];
+  save();
+  chat.innerHTML = "";
+
+  display(
+    "Historique local effacé.",
+    "bot"
+  );
 }
-history.forEach(m=>display(m.text,m.type));
-if(!history.length)display("Bienvenue. Comment puis-je t'aider aujourd'hui ?","bot");
-input.addEventListener("keydown",e=>{if(e.key==="Enter")sendMessage()});
+
+history.forEach(m => {
+  display(m.text,m.type);
+});
+
+if(!history.length){
+
+  display(
+    "Bienvenue. Comment puis-je t'aider aujourd'hui ?",
+    "bot"
+  );
+
+}
+
+input.addEventListener("keydown",e => {
+  if(e.key === "Enter"){
+    sendMessage();
+  }
+});
 </script>
+
 </body>
 </html>
