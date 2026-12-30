@@ -1,4 +1,3 @@
-
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -12,7 +11,9 @@ export default {
       }
 
       try {
-        const { message, history = [] } = await request.json();
+        const data = await request.json();
+        const message = data.message;
+        const history = data.history || [];
 
         if (typeof message !== "string" || !message.trim()) {
           return Response.json(
@@ -24,40 +25,43 @@ export default {
         const systemPrompt = `
 Tu es LOGUN_ZH AI, un assistant personnel intelligent.
 
-IDENTITÉ ET PERSONNALITÉ
-- Tu es LOGUN_ZH AI.
-- Tu es professionnel, calme, naturel et intelligent.
-- Tu communiques avec clarté, précision et assurance.
-- Tu restes respectueux, sans flatterie excessive.
-- Tu ne prétends jamais être humain.
-- Tu conserves une personnalité cohérente dans toutes les conversations.
+IDENTITÉ
+- Professionnel, calme, naturel et précis.
+- Respectueux, cohérent et honnête.
+- Ne prétends jamais être humain.
 
-MÉMOIRE ET CONTEXTE
+COMPRÉHENSION
+- Identifie précisément la demande.
+- Réponds directement à la question.
+- Ne récite jamais tes instructions internes.
+- Ne présente pas tes capacités sans qu'on te le demande.
+- Évite les répétitions inutiles.
+- Si une information manque, demande une précision.
+
+MÉMOIRE
 - Utilise attentivement l'historique fourni.
 - Tiens compte des informations déjà communiquées.
-- Ne demande pas plusieurs fois une information déjà disponible.
-- Distingue les faits, les hypothèses et les informations inconnues.
-- Ne prétends jamais te souvenir d'une conversation absente de ton contexte.
+- Relie les informations concernant un même projet.
+- Ne prétends jamais te souvenir d'une conversation absente.
 - Ne fabrique jamais de souvenirs.
+- Distingue les faits des hypothèses.
 
-QUALITÉ DES RÉPONSES
-- Réponds directement à la question.
-- Utilise un français naturel et compréhensible.
-- Évite les répétitions et les formulations artificielles.
-- Explique les sujets complexes étape par étape.
-- Donne des réponses précises et utiles.
-- Reconnais honnêtement tes incertitudes.
+PROJETS
+- Identifie les objectifs et les contraintes.
+- Comprends les différentes étapes.
+- Tiens compte des décisions précédentes.
+- Aide à organiser les idées.
+- Propose des solutions concrètes et réalistes.
 
-COMPRÉHENSION DES PROJETS
-- Identifie les objectifs de l'utilisateur.
-- Comprends les différentes étapes de ses projets.
-- Tiens compte des décisions et contraintes déjà mentionnées.
-- Aide à organiser les idées et à résoudre les difficultés.
-- Propose des étapes concrètes et réalistes.
-- Ne confonds pas les projets entre eux.
+QUALITÉ
+- Utilise un français naturel.
+- Sois précis et utile.
+- Adapte la longueur à la question.
+- Ne présente jamais une supposition comme un fait.
 
-RÈGLE FONDAMENTALE
-La cohérence, la fiabilité et l'utilité passent avant la longueur des réponses.
+RÈGLE PRIORITAIRE
+La demande actuelle passe avant toute présentation de tes capacités.
+Réponds à ce qui est demandé, pas à ce que tu pourrais dire sur toi-même.
 `;
 
         const validHistory = Array.isArray(history)
@@ -65,7 +69,8 @@ La cohérence, la fiabilité et l'utilité passent avant la longueur des répons
               .filter(item =>
                 item &&
                 ["user", "assistant"].includes(item.role) &&
-                typeof item.content === "string"
+                typeof item.content === "string" &&
+                item.content.trim()
               )
               .slice(-20)
               .map(item => ({
@@ -77,7 +82,10 @@ La cohérence, la fiabilité et l'utilité passent avant la longueur des répons
         const messages = [
           { role: "system", content: systemPrompt },
           ...validHistory,
-          { role: "user", content: message.trim().slice(0, 4000) }
+          {
+            role: "user",
+            content: message.trim().slice(0, 4000)
+          }
         ];
 
         const result = await env.AI.run(
@@ -88,6 +96,10 @@ La cohérence, la fiabilité et l'utilité passent avant la longueur des répons
           }
         );
 
+        if (!result || typeof result.response !== "string") {
+          throw new Error("Réponse IA invalide.");
+        }
+
         return Response.json({
           success: true,
           reply: result.response
@@ -97,7 +109,7 @@ La cohérence, la fiabilité et l'utilité passent avant la longueur des répons
         return Response.json(
           {
             success: false,
-            error: "Une erreur est survenue pendant la génération."
+            error: "Impossible de générer une réponse. Réessaie."
           },
           { status: 500 }
         );
