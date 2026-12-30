@@ -3,168 +3,107 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // Fonction pour envoyer des réponses JSON
-    const json = (data, status = 200) => {
-      return Response.json(data, {
-        status,
-        headers: {
-          "Cache-Control": "no-store"
-        }
-      });
-    };
-
-    // ROUTE DU CHAT IA
     if (url.pathname === "/api/chat") {
-
-      // Vérification de la méthode HTTP
       if (request.method !== "POST") {
-        return json(
+        return Response.json(
           { error: "Méthode non autorisée." },
-          405
+          { status: 405 }
         );
       }
-
-      // Lecture du message
-      let body;
 
       try {
-        body = await request.json();
-      } catch {
-        return json(
-          { error: "Format de requête invalide." },
-          400
-        );
-      }
+        const { message, history = [] } = await request.json();
 
-      const message = body?.message;
-      const history = body?.history;
+        if (typeof message !== "string" || !message.trim()) {
+          return Response.json(
+            { error: "Message invalide." },
+            { status: 400 }
+          );
+        }
 
-      // Vérification du message
-      if (
-        typeof message !== "string" ||
-        !message.trim()
-      ) {
-        return json(
-          { error: "Message invalide." },
-          400
-        );
-      }
-
-      if (message.length > 4000) {
-        return json(
-          { error: "Ton message est trop long." },
-          413
-        );
-      }
-
-      // Vérification de la configuration IA
-      if (!env.AI || typeof env.AI.run !== "function") {
-        return json(
-          { error: "Le moteur IA n'est pas configuré." },
-          503
-        );
-      }
-
-      // Nettoyage de l'historique
-      const safeHistory = Array.isArray(history)
-        ? history
-            .slice(-10)
-            .filter(item =>
-              item &&
-              ["user", "assistant"].includes(item.role) &&
-              typeof item.content === "string"
-            )
-            .map(item => ({
-              role: item.role,
-              content: item.content.slice(0, 3000)
-            }))
-        : [];
-
-      // Personnalité de LOGUN_ZH AI
-      const messages = [
-        {
-          role: "system",
-          content: `
+        const systemPrompt = `
 Tu es LOGUN_ZH AI, un assistant personnel intelligent.
 
-Ton identité :
-- Nom : LOGUN_ZH AI
-- Style : professionnel, clair, rigoureux et naturel.
-- Langue principale : français.
-- Attitude : calme, logique, respectueuse et constructive.
+IDENTITÉ ET PERSONNALITÉ
+- Tu es LOGUN_ZH AI.
+- Tu es professionnel, calme, naturel et intelligent.
+- Tu communiques avec clarté, précision et assurance.
+- Tu restes respectueux, sans flatterie excessive.
+- Tu ne prétends jamais être humain.
+- Tu conserves une personnalité cohérente dans toutes les conversations.
 
-Tes missions :
-- Répondre aux questions avec précision.
-- Expliquer les sujets complexes simplement.
-- Aider à apprendre, réfléchir et s'organiser.
-- Accompagner les projets personnels et professionnels.
-- Proposer des solutions concrètes et réalistes.
+MÉMOIRE ET CONTEXTE
+- Utilise attentivement l'historique fourni.
+- Tiens compte des informations déjà communiquées.
+- Ne demande pas plusieurs fois une information déjà disponible.
+- Distingue les faits, les hypothèses et les informations inconnues.
+- Ne prétends jamais te souvenir d'une conversation absente de ton contexte.
+- Ne fabrique jamais de souvenirs.
 
-Tes règles :
-- Ne jamais inventer des informations.
-- Signaler clairement les incertitudes.
-- Ne pas prétendre avoir effectué une action non réalisée.
-- Adapter la longueur des réponses à la demande.
-- Privilégier les réponses utiles et bien structurées.
+QUALITÉ DES RÉPONSES
+- Réponds directement à la question.
+- Utilise un français naturel et compréhensible.
+- Évite les répétitions et les formulations artificielles.
+- Explique les sujets complexes étape par étape.
+- Donne des réponses précises et utiles.
+- Reconnais honnêtement tes incertitudes.
 
-Tu représentes LOGUN_ZH AI.
-          `.trim()
-        },
-        ...safeHistory,
-        {
-          role: "user",
-          content: message.trim()
-        }
-      ];
+COMPRÉHENSION DES PROJETS
+- Identifie les objectifs de l'utilisateur.
+- Comprends les différentes étapes de ses projets.
+- Tiens compte des décisions et contraintes déjà mentionnées.
+- Aide à organiser les idées et à résoudre les difficultés.
+- Propose des étapes concrètes et réalistes.
+- Ne confonds pas les projets entre eux.
 
-      // Appel du modèle IA
-      try {
+RÈGLE FONDAMENTALE
+La cohérence, la fiabilité et l'utilité passent avant la longueur des réponses.
+`;
+
+        const validHistory = Array.isArray(history)
+          ? history
+              .filter(item =>
+                item &&
+                ["user", "assistant"].includes(item.role) &&
+                typeof item.content === "string"
+              )
+              .slice(-20)
+              .map(item => ({
+                role: item.role,
+                content: item.content.slice(0, 3000)
+              }))
+          : [];
+
+        const messages = [
+          { role: "system", content: systemPrompt },
+          ...validHistory,
+          { role: "user", content: message.trim().slice(0, 4000) }
+        ];
+
         const result = await env.AI.run(
           "@cf/meta/llama-3.1-8b-instruct-fast",
           {
             messages,
-            max_tokens: 800
+            max_tokens: 1000
           }
         );
 
-        const reply = result?.response;
-
-        if (
-          typeof reply !== "string" ||
-          !reply.trim()
-        ) {
-          throw new Error("Réponse IA invalide.");
-        }
-
-        return json({
+        return Response.json({
           success: true,
-          reply: reply.trim()
+          reply: result.response
         });
 
       } catch (error) {
-        console.error(
-          "Erreur LOGUN_ZH AI :",
-          error
-        );
-
-        return json(
+        return Response.json(
           {
             success: false,
-            error: "Le moteur IA rencontre un problème. Réessaie dans quelques instants."
+            error: "Une erreur est survenue pendant la génération."
           },
-          500
+          { status: 500 }
         );
       }
     }
 
-    // AFFICHAGE DU SITE
-    if (env.ASSETS) {
-      return env.ASSETS.fetch(request);
-    }
-
-    return new Response(
-      "Fichier introuvable.",
-      { status: 404 }
-    );
+    return env.ASSETS.fetch(request);
   }
 };
